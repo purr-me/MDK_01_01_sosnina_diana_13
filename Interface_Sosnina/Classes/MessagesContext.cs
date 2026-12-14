@@ -15,6 +15,8 @@ namespace Interface_Sosnina.Classes
         public MessagesContext() => 
             this.All(out AllMessages);
 
+        public MessagesContext(string Message, DateTime Create, int IdUser) : base(Message, Create, IdUser) { }
+
         public void All(out List<Messages> Messages) =>
             Messages = new List<Messages>();
 

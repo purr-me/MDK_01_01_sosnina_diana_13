@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Interface_Sosnina.Classes;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,6 +21,9 @@ namespace Interface_Sosnina
     /// </summary>
     public partial class MainWindow : Window
     {
+        public UsersContext usersContext = new Classes.UsersContext();
+        public MessagesContext messagesContext = new Classes.MessagesContext();
+        public int IdSelectUser = -1;
 
         public static MainWindow mainWindow;
 
@@ -27,8 +31,38 @@ namespace Interface_Sosnina
         {
             InitializeComponent();
             mainWindow = this;
+            LoadUser();
         }
 
-        public void SelectUser(Models.Users User) { }
+        public void SelectUser(Models.Users User) 
+        {
+            if (User != null)
+                IdSelectUser = usersContext.AllUsers.FindIndex(x => x == User);
+
+            parentMessage.Children.Clear();
+
+            foreach (MessagesContext Messages in MessagesContext.AllMessages.FindAll(x => x.IdUser == IdSelectUser))
+                parentMessage.Children.Add(new Elements.Messages(Messages));
+
+            BlockMessage.IsEnabled = true;
+        }
+
+        public void LoadUser()
+        {
+            foreach (Models.Users User in usersContext.AllUsers)
+                ParentUser.Children.Add(new Elements.Users(User));
+        }
+        private void SendMessages(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+            {
+                if (IdSelectUser == -1) return;
+                MessagesContext newMessages = new MessagesContext(Message.Text, DateTime.Now, IdSelectUser);
+                newMessages.Save();
+                Message.Text = "";
+                SelectUser(null);
+            }
+        }
+
     }
 }
